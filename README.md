@@ -225,9 +225,10 @@ VITE_API_BASE_URL=https://api.e-radiologie.com
 
 Elle est définie dans le `.env.local` du projet pour chaque environnement.
 Le workflow lit `VITE_API_BASE_URL` dans
-`~/projets/e-radiologie-client/.env.local` sur le serveur avant de compiler.
-Ce fichier doit donc exister avant le premier déploiement. Seule cette variable
-publique est récupérée ; les autres secrets restent sur le serveur.
+`~/projets/e-radiologie-client/.env.local` sur le serveur avant de compiler,
+si elle est définie. En son absence, l'URL de production
+`https://api.e-radiologie.com` est utilisée. Seule cette variable publique est
+récupérée ; les autres secrets restent sur le serveur.
 En développement, Express charge aussi `.env.local` avant `.env`.
 Éviter une valeur concurrente dans `.env.production` ou l'environnement du build,
 qui aurait priorité sur `.env.local`.
@@ -773,9 +774,9 @@ VPS_SSH_KEY
 
 ## Build dans GitHub Actions
 
-Le workflow configure SSH, récupère uniquement `VITE_API_BASE_URL` depuis le
-`.env.local` du projet sur le serveur, puis lance `npm run build`.
-L'URL de l'API n'est pas définie en dur dans le workflow.
+Le workflow configure SSH, récupère `VITE_API_BASE_URL` depuis le `.env.local`
+du projet sur le serveur si ce fichier existe, puis lance `npm run build`.
+Sans cette configuration, il utilise `https://api.e-radiologie.com`.
 
 Les variables préfixées par `VITE_` sont intégrées au bundle frontend pendant la compilation.
 
