@@ -138,7 +138,10 @@ export function Classifications() {
                       <h3 className="font-bold text-sm mb-3 uppercase">
                         Règles d’évaluation sémiologiques
                       </h3>
-                      <div className="overflow-x-auto rounded-xl border border-slate-300">
+                      {item.rulesMode === "HTML" ? (
+                        <div className="rich-content rounded-xl border border-slate-300 bg-white p-5 overflow-x-auto"
+                          dangerouslySetInnerHTML={{ __html: item.rulesHtml }} />
+                      ) : <><div className="overflow-x-auto rounded-xl border border-slate-300">
                         <table className="v1-table">
                           <thead>
                             <tr>
@@ -166,7 +169,7 @@ export function Classifications() {
                         <p className="text-sm text-slate-500 p-4">
                           Aucune règle renseignée.
                         </p>
-                      )}
+                      )}</>}
                       <LegacyClassificationCalculator
                         key={item.id}
                         calculatorKey={item.calculatorKey}

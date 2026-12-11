@@ -20,6 +20,8 @@ export type Classification = {
   indications: string;
   specialty: Pick<Specialty, "id" | "name">;
   rules: EvaluationRule[];
+  rulesMode: "STRUCTURED" | "HTML";
+  rulesHtml: string;
   calculatorKey: string | null;
 };
 export type BlockLayout =
@@ -58,6 +60,7 @@ export type DemsExercise = {
   name: string;
   maskedName: string;
   imagePath: string;
+  imagePaths: string[];
   clinicalPresentation: string;
 };
 export type ReportExam = {

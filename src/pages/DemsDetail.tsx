@@ -22,6 +22,7 @@ export function DemsDetail() {
   const [answers, setAnswers] = useState<DemsAnswers>(blank);
   const [reference, setReference] = useState<DemsAnswers | null>(null);
   const [showName, setShowName] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(0);
   const [duration, setDuration] = useState(10);
   const [remaining, setRemaining] = useState(600);
   const [running, setRunning] = useState(false);
@@ -31,6 +32,7 @@ export function DemsDetail() {
   useEffect(() => {
     let active = true;
     setExercise(null);
+    setSelectedImage(0);
     setAnswers(blank());
     setReference(null);
     setRunning(false);
@@ -79,6 +81,7 @@ export function DemsDetail() {
       setRevealing(false);
     }
   };
+  const images = exercise?.imagePaths?.length ? exercise.imagePaths : exercise?.imagePath ? [exercise.imagePath] : [];
   return (
     <div className="v1-page">
       <Link to="/academy" className="text-sm text-sky-600">
@@ -154,11 +157,19 @@ export function DemsDetail() {
             </div>
             <div className="grid md:grid-cols-2 gap-6 mb-6">
               <div className="v1-panel">
-                <img
-                  className="w-full max-h-[500px] object-contain"
-                  src={mediaUrl(exercise.imagePath)}
-                  alt="Dossier radiologique du planchage"
-                />
+                {images.length > 0 && <>
+                  <img className="w-full max-h-[500px] object-contain"
+                    src={mediaUrl(images[selectedImage] ?? images[0])}
+                    alt={`Dossier radiologique du planchage, image ${selectedImage + 1} sur ${images.length}`} />
+                  {images.length > 1 && <div className="flex flex-wrap gap-2 mt-4" role="group" aria-label="Images du dossier">
+                    {images.map((path, index) => <button key={`${path}-${index}`} type="button"
+                      className={`rounded-lg border p-1 ${selectedImage === index ? "border-sky-600 ring-2 ring-sky-200" : "border-slate-200"}`}
+                      aria-label={`Afficher l’image ${index + 1} sur ${images.length}`}
+                      aria-pressed={selectedImage === index} onClick={() => setSelectedImage(index)}>
+                      <img src={mediaUrl(path)} alt="" className="w-20 h-16 object-contain" />
+                    </button>)}
+                  </div>}
+                </>}
               </div>
               <div className="v1-panel">
                 <h2 className="font-bold text-lg mb-4">
