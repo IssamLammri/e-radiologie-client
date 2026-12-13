@@ -1,8 +1,29 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, Info, Search } from "lucide-react";
-import { allContent, Classification, Specialty } from "../lib/contentApi";
+import { allContent, Classification, mediaUrl, Specialty } from "../lib/contentApi";
 import { ContentState } from "../components/ui/ContentState";
 import { LegacyClassificationCalculator } from "../components/LegacyClassificationCalculator";
+
+function ClassificationRulesHtml({ html }: { html: string }) {
+  const content = useMemo(() => {
+    if (!html.includes("/uploads/")) return html;
+
+    // The API sanitizes the HTML before saving it. Resolve only uploaded image URLs.
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    for (const image of template.content.querySelectorAll("img[src^='/uploads/']")) {
+      image.setAttribute("src", mediaUrl(image.getAttribute("src")!));
+    }
+    return template.innerHTML;
+  }, [html]);
+
+  return (
+    <div
+      className="rich-content rounded-xl border border-slate-300 bg-white p-5 overflow-x-auto"
+      dangerouslySetInnerHTML={{ __html: content }}
+    />
+  );
+}
 
 export function Classifications() {
   const [specialties, setSpecialties] = useState<Specialty[]>([]);
@@ -139,8 +160,7 @@ export function Classifications() {
                         Règles d’évaluation sémiologiques
                       </h3>
                       {item.rulesMode === "HTML" ? (
-                        <div className="rich-content rounded-xl border border-slate-300 bg-white p-5 overflow-x-auto"
-                          dangerouslySetInnerHTML={{ __html: item.rulesHtml }} />
+                        <ClassificationRulesHtml html={item.rulesHtml} />
                       ) : <><div className="overflow-x-auto rounded-xl border border-slate-300">
                         <table className="v1-table">
                           <thead>
